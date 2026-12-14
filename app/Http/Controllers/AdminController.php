@@ -36,10 +36,35 @@ class AdminController extends Controller
         return redirect('/admin/login');
     }
 
-    public function dashboard(Request $request, string $page = 'overview')
-    {
-        abort_unless($request->user()->is_admin, 403);
-        $request->validate(['q' => 'nullable|string|max:100', 'mode' => 'nullable|in:flight,train,bus', 'status' => 'nullable|in:reserved,cancelled', 'user' => 'nullable|integer', 'date' => 'nullable|date_format:Y-m-d']);
+    
+public function dashboard(Request $request, string $page = 'overview')
+{
+    // Check admin access
+    abort_unless($request->user()->is_admin, 403);
+
+    // Map sidebar pages to travel modes
+    $modePages = [
+        'flights' => 'flight',
+        'trains' => 'train',
+        'buses' => 'bus',
+    ];
+
+    // Automatically filter trips by selected page
+    if (isset($modePages[$page])) {
+        $request->merge(['mode' => $modePages[$page]]);
+    }
+
+    // Validate request
+    $request->validate([
+        'q' => 'nullable|string|max:100',
+        'mode' => 'nullable|in:flight,train,bus',
+        'status' => 'nullable|in:reserved,cancelled',
+        'user' => 'nullable|integer',
+        'date' => 'nullable|date_format:Y-m-d'
+    ]);
+
+    // Keep the rest of your existing dashboard code below
+
         $now = now();
         $stats = DB::table('bookings')->selectRaw('count(*) as total, count(cancelled_at) as cancelled, sum(case when cancelled_at is null then total_paise else 0 end) as amount')->first();
         $users = DB::table('users')->count();
@@ -53,7 +78,9 @@ class AdminController extends Controller
                 ->orderByDesc('u.id');
             $fields = ['u.name', 'u.email'];
         } else {
-            $rows = $page === 'trips' ? $departures->orderBy('departure_utc')->orderBy('id') :
+          $rows = in_array($page, ['trips', 'flights', 'trains', 'buses'])
+    ? $departures->orderBy('departure_utc')->orderBy('id')
+    :
                 DB::table('bookings as b')->join('trips', 'trips.id', '=', 'b.trip_id')->leftJoin('users as u', 'u.id', '=', 'b.user_id')
                     ->select('trips.*', 'b.id as reference', 'b.user_id', 'b.passengers', 'b.total_paise', 'b.created_at', 'b.cancelled_at', 'u.name', 'u.email')
                     ->orderByDesc('b.created_at')->orderByDesc('b.id');

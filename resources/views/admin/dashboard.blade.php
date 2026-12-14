@@ -7,11 +7,29 @@ $ist=fn($v)=>\Carbon\Carbon::parse($v,'UTC')->timezone('Asia/Kolkata')->format('
 @endphp
 <aside>
 <strong class="brand"><svg><use href="#flight"/></svg>Wayline</strong>
+
 <nav>
-@foreach(['overview'=>'Overview','bookings'=>'Bookings','users'=>'Users','trips'=>'Trips'] as $key=>$label)
-<a href="/admin{{ $key==='overview'?'':'/'.$key }}" @if($page===$key) aria-current="page" @endif><svg><use href="#{{ $key }}"/></svg>{{ $label }}</a>
-@endforeach
+    @foreach([
+        'overview' => 'Overview',
+        'bookings' => 'Bookings',
+        'users' => 'Users',
+        'trips' => 'All Trips',
+        'flights' => 'Flights',
+        'trains' => 'Trains',
+        'buses' => 'Buses',
+    ] as $key => $label)
+
+        <a href="/admin{{ $key === 'overview' ? '' : '/'.$key }}"
+           @if($page === $key) aria-current="page" @endif>
+            <svg>
+                <use href="#{{ $key }}"/>
+            </svg>
+            {{ $label }}
+        </a>
+
+    @endforeach
 </nav>
+
 <form method="post" action="/admin/logout">@csrf<button><svg><use href="#exit"/></svg>Sign out</button></form>
 </aside>
 <main class="app">
@@ -40,7 +58,16 @@ $ist=fn($v)=>\Carbon\Carbon::parse($v,'UTC')->timezone('Asia/Kolkata')->format('
 @endif
 <form class="search">
 @if($customer)<input type="hidden" name="user" value="{{ $customer->id }}">@endif
-<input name="q" value="{{ request('q') }}" aria-label="Search" placeholder="{{ ['users'=>'Name or email','trips'=>'Origin or destination','bookings'=>'User, city or booking ID'][$page] }}" maxlength="100">
+<input name="q" value="{{ request('q') }}" aria-label="Search" placeholder="{{ [
+    'users' => 'Name or email',
+    'trips' => 'Origin or destination',
+    'bookings' => 'User, city or booking ID',
+    'flights' => 'Origin or destination',
+    'trains' => 'Origin or destination',
+    'buses' => 'Origin or destination'
+][$page] ?? 'Search...' }}" maxlength="100">
+
+
 @if($page!=='users')
 <select name="mode" aria-label="Travel mode"><option value="">All modes</option>
 @foreach($modes as $mode=>$label)<option value="{{ $mode }}" @selected(request('mode')===$mode)>{{ $label }}</option>@endforeach
@@ -60,13 +87,17 @@ $ist=fn($v)=>\Carbon\Carbon::parse($v,'UTC')->timezone('Asia/Kolkata')->format('
 <div class="heading"><h2>{{ $page==='overview'?($type==='bookings'?'Recent bookings':'Next departures'):number_format($rows->total()).' '.Str::plural('result',$rows->total()) }}</h2>
 @if($page==='overview')<a href="/admin/{{ $type }}">View all <svg><use href="#arrow"/></svg></a>@endif</div>
 @if(!count($records))
-<div class="empty"><i><svg><use href="#{{ $type }}"/></svg></i>
+<div class="empty"><i><svg><use href="#{{ ['flights'=>'flight','trains'=>'train','buses'=>'bus'][$type] ?? $type }}"/></svg></i>
 @if($type==='bookings'&&!$stats->total)No bookings yet. Reservations will appear here.
 @else No matching {{ $type }} found. @endif
 </div>
 @else
 <div class="scroll"><table><thead><tr>
-@foreach(match($type){'users'=>['User','Email','Role','Joined (IST)','Bookings',''], 'trips'=>['Mode','Journey','Departure (IST)','Arrival (IST)','Seats left','Fare'],default=>['Booked by','Journey','Departure (IST)','Total','Status','']} as $head)
+@foreach(match(true) {
+    $type === 'users' => ['User','Email','Role','Joined (IST)','Bookings',''],
+    in_array($type, ['trips', 'flights', 'trains', 'buses']) => ['Mode','Journey','Departure (IST)','Arrival (IST)','Seats left','Fare'],
+    default => ['Booked by','Journey','Departure (IST)','Total','Status','']
+} as $head)
 <th>{{ $head }}</th>
 @endforeach
 </tr></thead><tbody>
@@ -75,14 +106,14 @@ $ist=fn($v)=>\Carbon\Carbon::parse($v,'UTC')->timezone('Asia/Kolkata')->format('
 @if($type==='users')
 <td><b>{{ $r->name }}</b><small>#{{ $r->id }}</small></td><td>{{ $r->email }}</td><td>{{ $r->is_admin?'Admin':'Traveller' }}</td><td>{{ $ist($r->created_at) }}</td><td>{{ $r->total }}</td><td><a href="/admin/bookings?user={{ $r->id }}">View history →</a></td>
 @else
-@if($type==='trips')
+@if(in_array($type, ['trips', 'flights', 'trains', 'buses']))
 <td><span class="route"><i class="{{ $r->mode }}"><svg><use href="#{{ $r->mode }}"/></svg></i>{{ ucfirst($r->mode) }}</span></td>
 @else
 <td>@if($r->user_id)<a href="/admin/bookings?user={{ $r->user_id }}">{{ $r->name }}</a>@else Guest @endif<small>{{ $r->email }}</small></td>
 @endif
 <td><b>{{ ucfirst($r->origin) }} → {{ ucfirst($r->destination) }}</b>@if($type==='bookings')<small>{{ ucfirst($r->mode) }}</small>@endif</td>
 <td>{{ $ist($r->departure_utc) }}</td>
-@if($type==='trips')
+@if(in_array($type, ['trips', 'flights', 'trains', 'buses']))
 <td>{{ $ist($r->arrival_utc) }}</td><td>{{ $r->available }}</td><td><b>{{ $money($r->fare_paise) }}</b></td>
 @else
 <td>{{ $money($r->total_paise) }}</td><td><em class="{{ $r->cancelled_at?'off':'' }}">{{ $r->cancelled_at?'Cancelled':'Reserved' }}</em></td>
