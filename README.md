@@ -79,3 +79,18 @@ Reimport the collection, log in and use the Google Routes folder. Set enableTran
 ```
 
 Journeys contain transit segments with provider timestamps and agency information. Walking is omitted from segments. Mixed transit modes and next-day departures are filtered out. An empty journeys array means no matching suggestion was returned. Missing credentials return 503. These endpoints never substitute demo results. Keep using /api/v1/trips for local booking tests.
+
+## Wayline admin dashboard
+
+For a new account, run `php artisan admin:access your-email@example.com --create` after migration and enter a private password twice. For existing accounts, run `php artisan migrate` and grant access to a registered account you control. Replace the example email with your own. Use a private password and avoid the shared Postman demo account.
+
+```sh
+php artisan admin:access your-email@example.com
+```
+
+Visit [the admin dashboard](http://127.0.0.1:8000/admin) and use that account's email and password. Laravel serves Blade templates and static assets directly. No frontend build is required. To remove access run `php artisan admin:access your-email@example.com --revoke`.
+
+- Overview displays all-time booking totals, cancellations, reserved fare value and upcoming departures. Reserved value excludes cancelled bookings and does not represent payment receipts.
+- Bookings includes passenger details and the cancellation timeline. Filter by travel mode, status, departure date at origin, customer, city or reference. All displayed timestamps use IST.
+- Users links each registered account to its booking history.
+- Trips lists upcoming local flights, trains and buses with remaining seats and fares. External provider search results are not persisted as reservations.
