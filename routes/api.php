@@ -1,0 +1,28 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\FlightOfferController;
+use App\Http\Controllers\TransitController;
+use App\Http\Controllers\TravelController;
+use App\Http\Middleware\RequireAccount;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TrainController;
+
+Route::prefix('v1')->middleware(['throttle:60,1', 'cache.headers:private;no_store'])->group(function () {
+    Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1,signup');
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1,signin');
+    Route::get('trips', [TravelController::class, 'search']);
+    Route::middleware(RequireAccount::class)->group(function () {
+        Route::get('transit/cities', [TransitController::class, 'cities']);
+        Route::post('transit/search', [TransitController::class, 'search'])->middleware('throttle:5,1,transit');
+        Route::post('flights/offers', [FlightOfferController::class, 'search'])->middleware('throttle:5,1,flightapi');
+        Route::post('logout', [AuthController::class, 'logout']);
+        Route::get('bookings', [TravelController::class, 'index']);
+        Route::post('bookings', [TravelController::class, 'book']);
+        Route::get('bookings/{id}', [TravelController::class, 'show'])->whereUuid('id');
+        Route::delete('bookings/{id}', [TravelController::class, 'cancel'])->whereUuid('id');
+        Route::post('trains/search', [TrainController::class, 'search'])
+    ->middleware('throttle:5,1,train-search');
+
+    });
+});
