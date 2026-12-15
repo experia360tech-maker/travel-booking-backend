@@ -1,7 +1,7 @@
 {
   "info": {
-    "name": "Travel Booking API | Local demo",
-    "description": "Register once, then log in. Run any search, create a booking, list or view it, cancel and log out. The last search selects the first matching trip. Use fictional data. Change email for a new account.",
+    "name": "Wayline | Travel Booking API v1",
+    "description": "Start Laravel and use a seeded local database. Register once per email, then Login. Use fictional data on localhost only. Login saves accessToken. Search local trips to save tripId, then create a demo reservation to save bookingId. Running the whole collection creates and cancels a demo booking and signs out. Skip Register on repeat runs.\n\nLeave departureDate empty for tomorrow on local trips and seven days ahead on provider searches. To override it use YYYY-MM-DD. Provider searches are optional and may consume credits. Set enableFlightAPI, enableRailCore or enableTransit to true only for the provider you want to test. Keep provider keys on the server. Provider results cannot be booked. Hotelbeds has no customer route yet.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -49,483 +49,660 @@
       "key": "enableTransit",
       "value": "false",
       "type": "string"
+    },
+    {
+      "key": "enableRailCore",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "railOrigin",
+      "value": "NDLS",
+      "type": "string"
+    },
+    {
+      "key": "railDestination",
+      "value": "MMCT",
+      "type": "string"
+    },
+    {
+      "key": "railQuota",
+      "value": "GN",
+      "type": "string"
+    },
+    {
+      "key": "railMatch",
+      "value": "city",
+      "type": "string"
+    },
+    {
+      "key": "page",
+      "value": "1",
+      "type": "string"
     }
   ],
   "item": [
     {
-      "name": "Register",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/v1/register",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
+      "name": "01 | Account",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/register",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Demo Traveller\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"password_confirmation\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"name\": \"Demo Traveller\",\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\",\n  \"password_confirmation\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Register', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "",
+                  "});"
+                ]
+              }
             }
-          }
-        }
-      },
-      "event": [
+          ]
+        },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Register', function () {",
-              "  pm.response.to.have.status(201);",
-              "",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Login",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/v1/login",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/login",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('accessToken');",
+                  "pm.collectionVariables.unset('bookingId');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.collectionVariables.set('accessToken',pm.response.json().token);",
+                  "});"
+                ]
+              }
             }
-          }
-        }
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.unset('accessToken');",
-              "pm.collectionVariables.unset('bookingId');"
-            ]
-          }
+          ]
         },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Login', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.collectionVariables.set('accessToken',pm.response.json().token);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "All trips",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ]
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.unset('tripId');",
-              "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
-              "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('All trips', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const result = pm.response.json();",
-              "  pm.expect(result.demo).to.equal(true);",
-              "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
-              "  pm.collectionVariables.set('tripId', result.trips[0].id);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Train",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2&mode=train&origin=delhi&destination=jaipur",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ]
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.unset('tripId');",
-              "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
-              "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Train', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const result = pm.response.json();",
-              "  pm.expect(result.demo).to.equal(true);",
-              "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
-              "  pm.collectionVariables.set('tripId', result.trips[0].id);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Bus",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2&mode=bus&origin=bengaluru&destination=chennai",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ]
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.unset('tripId');",
-              "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
-              "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Bus', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const result = pm.response.json();",
-              "  pm.expect(result.demo).to.equal(true);",
-              "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
-              "  pm.collectionVariables.set('tripId', result.trips[0].id);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Domestic flight",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2&mode=flight&origin=delhi&destination=mumbai",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ]
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.unset('tripId');",
-              "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
-              "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Domestic flight', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const result = pm.response.json();",
-              "  pm.expect(result.demo).to.equal(true);",
-              "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
-              "  pm.collectionVariables.set('tripId', result.trips[0].id);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "International flight",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2&mode=flight&origin=delhi&destination=dubai",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ]
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.unset('tripId');",
-              "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
-              "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
-            ]
-          }
-        },
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('International flight', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const result = pm.response.json();",
-              "  pm.expect(result.demo).to.equal(true);",
-              "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
-              "  pm.collectionVariables.set('tripId', result.trips[0].id);",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "Create booking",
-      "request": {
-        "method": "POST",
-        "url": "{{baseUrl}}/api/v1/bookings",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
+          "name": "My profile",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/me",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run Login first. Returns the current account.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
           },
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"trip_id\": {{tripId}},\n  \"passengers\": [\"Demo Guest\", \"Demo Traveller\"]\n}",
-          "options": {
-            "raw": {
-              "language": "json"
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('My profile', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.id).to.be.a('number');",
+                  "  pm.expect(data.email).to.be.a('string');",
+                  "  pm.expect(data.name).to.be.a('string');",
+                  "});"
+                ]
+              }
             }
-          }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 | Local trip search",
+      "item": [
+        {
+          "name": "Available routes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/locations",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Use these city pairs for local trips. Routes with no upcoming seats are omitted."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Available routes', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.routes).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+        {
+          "name": "All trips",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('tripId');",
+                  "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
+                  "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('All trips', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.demo).to.equal(true);",
+                  "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
+                  "  pm.collectionVariables.set('tripId', result.trips[0].id);",
+                  "});"
+                ]
+              }
             }
           ]
-        }
-      },
-      "event": [
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.collectionVariables.unset('bookingId');"
-            ]
-          }
         },
         {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Create booking', function () {",
-              "  pm.response.to.have.status(201);",
-              "  const result = pm.response.json();",
-              "  pm.expect(result.demo).to.equal(true);",
-              "  pm.expect(result.status).to.equal('reserved');",
-              "  pm.collectionVariables.set('bookingId', result.id);",
-              "});"
+          "name": "Train",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2&mode=train&origin=delhi&destination=jaipur",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
             ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "My bookings",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/v1/bookings",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('tripId');",
+                  "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
+                  "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Train', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.demo).to.equal(true);",
+                  "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
+                  "  pm.collectionVariables.set('tripId', result.trips[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bus",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2&mode=bus&origin=bengaluru&destination=chennai",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('tripId');",
+                  "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
+                  "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Bus', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.demo).to.equal(true);",
+                  "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
+                  "  pm.collectionVariables.set('tripId', result.trips[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Domestic flight",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2&mode=flight&origin=delhi&destination=mumbai",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('tripId');",
+                  "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
+                  "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Domestic flight', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.demo).to.equal(true);",
+                  "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
+                  "  pm.collectionVariables.set('tripId', result.trips[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "International flight",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/trips?departure_date={{travelDate}}&seats=2&mode=flight&origin=delhi&destination=dubai",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ]
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('tripId');",
+                  "const tomorrowIndia = new Date(Date.now() + (24 + 5.5) * 3600000);",
+                  "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || tomorrowIndia.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('International flight', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.demo).to.equal(true);",
+                  "  pm.expect(result.trips.length, 'No trips available. Try php artisan db:seed').to.be.above(0);",
+                  "  pm.collectionVariables.set('tripId', result.trips[0].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trip details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/trips/{{tripId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "description": "Run any local search first. Check availability and fare in paise before booking."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('tripId')) { console.warn('Missing tripId. Run a local trip search first.'); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Trip details', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.demo).to.equal(true);",
+                  "  pm.expect(String(data.trip.id)).to.equal(String(pm.collectionVariables.get('tripId')));",
+                  "  pm.expect(data.trip.available).to.be.a('number');",
+                  "  pm.expect(data.currency).to.equal('INR');",
+                  "});"
+                ]
+              }
             }
           ]
         }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('My bookings', function () {",
-              "  pm.response.to.have.status(200);",
-              "  pm.expect(pm.response.json().data).to.be.an('array');",
-              "});"
-            ]
-          }
-        }
       ]
     },
     {
-      "name": "View booking",
-      "request": {
-        "method": "GET",
-        "url": "{{baseUrl}}/api/v1/bookings/{{bookingId}}",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "auth": {
-          "type": "bearer",
-          "bearer": [
+      "name": "03 | Demo bookings",
+      "item": [
+        {
+          "name": "Create booking",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/bookings",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"trip_id\": {{tripId}},\n  \"passengers\": [\"Demo Guest\", \"Demo Traveller\"]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Creates a new demo reservation for two fictional travellers each time. Never use provider IDs."
+          },
+          "event": [
             {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.unset('bookingId');",
+                  "if (!pm.collectionVariables.get('tripId')) { console.warn('Missing tripId. Run a local trip search first.'); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create booking', function () {",
+                  "  pm.response.to.have.status(201);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.demo).to.equal(true);",
+                  "  pm.expect(result.status).to.equal('reserved');",
+                  "  pm.collectionVariables.set('bookingId', result.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My bookings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/bookings?page={{page}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('My bookings', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().data).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "View booking",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/v1/bookings/{{bookingId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('bookingId')) { console.warn('Missing bookingId. Run Create booking first.'); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('View booking', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.demo).to.equal(true);",
+                  "  pm.expect(result.id).to.equal(pm.collectionVariables.get('bookingId'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel booking",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/v1/bookings/{{bookingId}}",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Cancels the saved demo booking and restores seats before departure."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('bookingId')) { console.warn('Missing bookingId. Run Create booking first.'); pm.execution.skipRequest(); }"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cancel booking', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.demo).to.equal(true);",
+                  "  pm.expect(result.status).to.equal('cancelled');",
+                  "});"
+                ]
+              }
             }
           ]
         }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('View booking', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const result = pm.response.json();",
-              "  pm.expect(result.demo).to.equal(true);",
-              "  pm.expect(result.id).to.equal(pm.collectionVariables.get('bookingId'));",
-              "});"
-            ]
-          }
-        }
       ]
     },
     {
-      "name": "Cancel booking",
-      "request": {
-        "method": "DELETE",
-        "url": "{{baseUrl}}/api/v1/bookings/{{bookingId}}",
-        "header": [
-          {
-            "key": "Accept",
-            "value": "application/json"
-          }
-        ],
-        "auth": {
-          "type": "bearer",
-          "bearer": [
-            {
-              "key": "token",
-              "value": "{{accessToken}}",
-              "type": "string"
-            }
-          ]
-        }
-      },
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test('Cancel booking', function () {",
-              "  pm.response.to.have.status(200);",
-              "  const result = pm.response.json();",
-              "  pm.expect(result.demo).to.equal(true);",
-              "  pm.expect(result.status).to.equal('cancelled');",
-              "});"
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "name": "FlightAPI – set enableFlightAPI to true (2 credits per fresh search)",
+      "name": "FlightAPI | Optional flight offers",
       "item": [
         {
           "name": "FlightAPI DEL to BOM",
@@ -656,7 +833,76 @@
       ]
     },
     {
-      "name": "Google Routes – enableTransit must be true for schedules",
+      "name": "RailCore | Optional train search",
+      "item": [
+        {
+          "name": "RailCore trains between stations",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/v1/trains/search",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"origin\": \"{{railOrigin}}\",\n  \"destination\": \"{{railDestination}}\",\n  \"departure_date\": \"{{travelDate}}\",\n  \"quota\": \"{{railQuota}}\",\n  \"match\": \"{{railMatch}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "Login and set enableRailCore to true. Use station codes even for city matching. Choose GN or TQ for quota and station or city for match. No trains is a valid empty result."
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('enableRailCore') !== 'true') pm.execution.skipRequest();",
+                  "pm.variables.set('travelDate', pm.collectionVariables.get('departureDate') || new Date(Date.now()+7*86400000).toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('RailCore search', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const data = pm.response.json();",
+                  "  pm.expect(data.provider).to.equal('railcore');",
+                  "  pm.expect(data.trains).to.be.an('array');",
+                  "  pm.expect(data.bookable).to.equal(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Google Routes | Transit cities and optional schedules",
       "item": [
         {
           "name": "Supported Indian cities",
@@ -683,7 +929,21 @@
                 }
               ]
             }
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Supported cities', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().cities).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "train schedules",
