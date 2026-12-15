@@ -1,0 +1,21 @@
+    /* ground scene: hotel, train, bus */
+    .bp-ground{position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none}
+    .bp-rail,.bp-road{position:absolute;left:0;right:0}
+    .bp-rail{bottom:74px;height:5px;background:repeating-linear-gradient(90deg,#171a45 0 14px,#8b6b80 14px 22px)}
+    .bp-road{bottom:0;height:42px;background:#171a45}
+    .bp-road::after{content:"";position:absolute;left:0;right:0;top:28px;height:3px;background:repeating-linear-gradient(90deg,var(--gold) 0 24px,transparent 24px 48px)}
+    .bp .bp-ground svg{position:absolute;stroke:none}
+    .bp-hotel{right:4%;bottom:79px}
+    .bp-win{animation:bp-blink 3s steps(1) infinite}
+    .bp-train{bottom:78px;left:-320px;animation:bp-right 13s linear infinite}
+    .bp-bus{bottom:18px;left:100%;animation:bp-left 10s linear infinite}
+    @keyframes bp-right{to{left:100%}}
+    @keyframes bp-left{to{left:-160px}}
+    @keyframes bp-blink{50%{opacity:.25}}
+
+
+@media (prefers-reduced-motion:reduce){
+    .bp-plane{display:none}
+    .bp-train,.bp-bus,.bp-win{animation:none}
+    .bp-train{left:5%}.bp-bus{left:65%}
+}

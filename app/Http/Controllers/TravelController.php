@@ -9,6 +9,22 @@ use Illuminate\Support\Str;
 
 class TravelController extends Controller
 {
+    public function locations()
+    {
+        $trips = DB::table('trips')->where('departure_utc', '>', now())->where('available', '>', 0);
+
+        return ['routes' => $trips->select('mode', 'origin', 'destination')->distinct()
+            ->orderBy('origin')->orderBy('destination')->get()];
+    }
+
+    public function detail(int $id)
+    {
+        $trip = DB::table('trips')->where('departure_utc', '>', now())->find($id);
+        abort_unless($trip, 404);
+
+        return ['demo' => true, 'currency' => 'INR', 'trip' => $trip];
+    }
+
     public function search(Request $request)
     {
         $filters = $request->validate([
@@ -76,14 +92,7 @@ class TravelController extends Controller
     public function cancel(Request $request, string $id)
     {
         $booking = $this->show($request, $id);
-        DB::transaction(function () use ($booking, $id) {
-            $changed = DB::table('bookings')->where('id', $id)->whereNull('cancelled_at')->update(['cancelled_at' => now()]);
-            if ($changed) {
-                $restored = DB::table('trips')->where('id', $booking['trip']->id)->where('departure_utc', '>', now())
-                    ->increment('available', count($booking['passengers']));
-                abort_unless($restored, 409, 'Trip already departed.');
-            }
-        });
+        \App\BookingCancellation::run($id, $booking['trip']->id, count($booking['passengers']));
 
         return $this->show($request,$id);
     }

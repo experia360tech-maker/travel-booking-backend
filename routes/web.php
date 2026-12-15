@@ -10,7 +10,20 @@ Route::prefix('admin')->middleware('cache.headers:private;no_store')->controller
     Route::post('login', 'authenticate')->middleware('throttle:6,1,admin');
     Route::post('logout', 'logout')->middleware('auth');
     
-Route::get('{page?}', 'dashboard')
+    Route::middleware('auth')->group(function () {
+        Route::post('{page}/search', 'searchProvider')->whereIn('page', ['flights', 'trains'])
+            ->middleware('throttle:5,1,admin-provider');
+        Route::get('reports/{format}', [\App\Http\Controllers\ReportController::class, 'download'])
+            ->whereIn('format', ['xlsx', 'pdf']);
+        Route::post('users', 'createUser')->middleware('throttle:10,1,admin-create-user');
+        Route::post('trips', 'createTrip');
+        Route::patch('trips/{id}', 'updateTrip')->whereNumber('id');
+        Route::delete('trips/{id}', 'removeTrip')->whereNumber('id');
+        Route::delete('bookings/{id}', 'cancelBooking')->whereUuid('id');
+        Route::delete('users/{id}/session', 'revoke')->whereNumber('id');
+    });
+
+    Route::get('{page?}', 'dashboard')
     ->whereIn('page', [
         'overview',
         'bookings',
@@ -19,6 +32,7 @@ Route::get('{page?}', 'dashboard')
         'flights',
         'trains',
         'buses',
+        'hotels',
     ])
     ->middleware('auth');
 

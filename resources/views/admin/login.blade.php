@@ -1,4 +1,5 @@
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="margin:0">
+<link rel="stylesheet" href="/scene.css">
 <style>
     body{margin:0;background:#1b1f5e}
     .bp{--ink:#171a45;--sun:#ff8a3d;--gold:#ffd166;--soft:#666a8f;
@@ -32,21 +33,6 @@
     .bp-form button:hover{filter:brightness(1.07)}
     .bp-form button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 
-    /* ground scene: hotel, train, bus */
-    .bp-ground{position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none}
-    .bp-rail,.bp-road{position:absolute;left:0;right:0}
-    .bp-rail{bottom:74px;height:5px;background:repeating-linear-gradient(90deg,#171a45 0 14px,#8b6b80 14px 22px)}
-    .bp-road{bottom:0;height:42px;background:#171a45}
-    .bp-road::after{content:"";position:absolute;left:0;right:0;top:28px;height:3px;background:repeating-linear-gradient(90deg,var(--gold) 0 24px,transparent 24px 48px)}
-    .bp .bp-ground svg{position:absolute;stroke:none}
-    .bp-hotel{right:4%;bottom:79px}
-    .bp-win{animation:bp-blink 3s steps(1) infinite}
-    .bp-train{bottom:78px;left:-320px;animation:bp-right 13s linear infinite}
-    .bp-bus{bottom:18px;left:100%;animation:bp-left 10s linear infinite}
-    @keyframes bp-right{to{left:100%}}
-    @keyframes bp-left{to{left:-160px}}
-    @keyframes bp-blink{50%{opacity:.25}}
-
     @media (max-width:700px){
         .bp-pass{grid-template-columns:1fr;max-width:420px}
         .bp-stub,.bp-form{padding:26px}
@@ -69,39 +55,7 @@
 </svg>
 
 <main class="bp">
-    <svg class="bp-sky" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        <path d="M-40 240Q500 -90 1240 190" stroke-dasharray="6 10"/>
-        <path class="bp-plane" d="M18 0L-10 -5 -18 -16H-23L-18 -3 -28 -2 -33 -8H-36L-33 0 -36 8H-33L-28 2 -18 3 -23 16H-18L-10 5Z">
-            <animateMotion dur="14s" repeatCount="indefinite" rotate="auto" path="M-40 240Q500 -90 1240 190"/>
-        </path>
-    </svg>
-
-    <div class="bp-ground" aria-hidden="true">
-        <div class="bp-rail"></div>
-        <div class="bp-road"></div>
-
-        <svg class="bp-hotel" width="90" height="90" viewBox="0 0 90 90">
-            <path fill="#171a45" d="M10 90V12H80V90Z"/>
-            <text x="45" y="28" text-anchor="middle" font-size="13" font-weight="700" fill="#ffd166">HOTEL</text>
-            <path class="bp-win" fill="#ffd166" d="M20 36h12v10H20zM58 36h12v10H58zM39 54h12v10H39z"/>
-            <path class="bp-win" style="animation-delay:-1.5s" fill="#ffd166" d="M39 36h12v10H39zM20 54h12v10H20zM58 54h12v10H58z"/>
-            <path fill="#ff8a3d" d="M37 72h16v18H37z"/>
-        </svg>
-
-        <svg class="bp-train" width="300" height="46" viewBox="0 0 300 46">
-            <path fill="#fffaf5" d="M0 6H92V36H0ZM98 6H190V36H98ZM196 6H270Q296 12 300 36H196Z"/>
-            <path fill="#3b2f7d" d="M10 13h18v11H10zM37 13h18v11H37zM64 13h18v11H64zM108 13h18v11h-18zM135 13h18v11h-18zM162 13h18v11h-18zM206 13h18v11h-18zM233 13h18v11h-18zM262 14h13l10 11h-23z"/>
-            <path fill="#ff8a3d" d="M0 28H92v4H0zM98 28h92v4H98zM196 28h101l1 4H196z"/>
-            <g fill="#171a45"><circle cx="18" cy="39" r="6"/><circle cx="74" cy="39" r="6"/><circle cx="116" cy="39" r="6"/><circle cx="172" cy="39" r="6"/><circle cx="214" cy="39" r="6"/><circle cx="276" cy="39" r="6"/></g>
-        </svg>
-
-        <svg class="bp-bus" width="130" height="58" viewBox="0 0 130 58">
-            <rect fill="#ffd166" x="2" y="4" width="126" height="42" rx="10"/>
-            <path fill="#3b2f7d" d="M8 12h20v16H8zM34 12h20v16H34zM60 12h20v16H60zM86 12h20v16H86zM112 12h10v16h-10z"/>
-            <g fill="#171a45" stroke="#fff"><circle cx="30" cy="46" r="10"/><circle cx="100" cy="46" r="10"/></g>
-        </svg>
-    </div>
-
+    @include('admin.scene')
     <div class="bp-pass">
         <div class="bp-stub">
             <strong class="bp-brand"><svg><use href="#flight"/></svg>Wayline</strong>
@@ -116,10 +70,12 @@
         </div>
 
         <form class="bp-form" method="post" action="/admin/login">
+            @csrf
+            @if($errors->any())<div class="bp-error" role="alert">{{ $errors->first() }}</div>@endif
             <h1>Welcome aboard</h1>
             <p>Sign in to your Wayline admin account.</p>
             <label>Email address
-                <input required name="email" type="email" value="" autocomplete="username" autofocus>
+                <input required name="email" type="email" value="{{ old('email') }}" autocomplete="username" autofocus>
             </label>
             <label>Password
                 <input required name="password" type="password" autocomplete="current-password">

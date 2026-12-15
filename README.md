@@ -94,3 +94,19 @@ Visit [the admin dashboard](http://127.0.0.1:8000/admin) and use that account's 
 - Bookings includes passenger details and the cancellation timeline. Filter by travel mode, status, departure date at origin, customer, city or reference. All displayed timestamps use IST.
 - Users links each registered account to its booking history.
 - Trips lists upcoming local flights, trains and buses with remaining seats and fares. External provider search results are not persisted as reservations.
+
+## Web app integration
+
+Use JSON and the existing /api/v1 prefix. GET /locations returns routes (mode, origin, destination) with upcoming seats. GET /trips?departure_date=YYYY-MM-DD uses the origin's calendar date. GET /trips/{id} returns the upcoming trip, including remaining seats and fare_paise. Refresh this before checkout. POST /bookings performs the final availability check. Handle HTTP 409 by refreshing the trip. GET /me requires the bearer token and returns id, name and email.
+
+The /admin panel uses session login. Manage upcoming trips, set available seats to zero to stop sales, or remove departures without booking history. Fare edits apply to new bookings. Booking details allow cancellation before departure. Revoking a traveller's API session permits a fresh login.
+
+All reservations are local simulations. External search results cannot be used as trip IDs. Connect supplier availability, pricing, ticketing, cancellation and refund services before accepting live payments.
+
+## Dashboard analytics
+
+After pulling updates run composer install and php artisan migrate. The dashboard uses local reservations and groups them by creation time in India. Daily, weekly (Monday start) and monthly reports include the current partial period. The PDF and Excel buttons export the selected trend. The cost input stays in the browser and estimates profit using reserved value. Actual revenue, supplier expenses and refunds require a payment ledger.
+
+Search tracking starts when the destination_searches migration is installed. Successful API searches with a destination increment an aggregate counter. City names and provider codes stay separate. Admin lookups are excluded. Provider health reflects the latest observed HTTP response for up to 24 hours. RailCore quota snapshots appear when returned in the response headers. Opening Overview never polls the providers.
+
+The offline map uses the Natural Earth 1:110m country outline (https://www.naturalearthdata.com/) with approximate city locations. Select a marker or use the complete destination list to open matching reservations. Dark mode is local to the browser.

@@ -1,0 +1,66 @@
+#theme{font-size:12px;white-space:nowrap}
+.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.panels .heading,.trend .heading,.heading:has(+.line){flex-wrap:wrap;gap:10px}
+.panels p,#alerts p{padding:0 22px}
+#alerts{margin-top:20px;background:#fff1d1;color:#694016}
+.periods,.downloads,.estimate,.legend,.figures,.line,.month,.breakdown{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.periods{background:#f5f0ff;border-radius:24px;padding:4px;gap:0}
+.periods a{border-radius:24px;padding:6px 12px}
+.periods [aria-current]{color:white;background:#50368e}
+.bars{display:flex;justify-content:space-around;align-items:flex-end;height:180px;background:repeating-linear-gradient(transparent 0 39px,#9284b521 39px 40px)}
+.bars>div{display:grid;justify-items:center;gap:6px;flex:1}
+.bars>div>span{width:48%;max-width:48px;background:#7658cd;border-radius:6px 6px 0 0;overflow:hidden}
+.bars>div:hover>span{filter:brightness(1.17)}
+.bars span span{display:block;background:#ffac57}
+.legend{justify-content:center;font-size:12px;padding:16px}
+.legend b:first-child{color:#7658cd}
+.legend b+b{color:#995209}
+.figures{background:#f8f5ff;padding:18px 22px;font-size:13px}
+.figures div{flex:1;min-width:105px}
+.figures strong{display:block;font-size:20px;overflow-wrap:anywhere}
+.estimate{padding:16px 22px}
+.estimate input{width:135px}
+.estimate output{margin-left:6px}
+.breakdown{padding:24px 16px;justify-content:space-evenly}
+.ring,.ring b{border-radius:50%;display:grid;place-items:center}
+.ring{background:#e1dfed;width:150px;height:150px}
+.ring b{width:108px;height:108px;background:white;font-size:24px}
+.breakdown a{display:flex;padding:6px}
+.breakdown a i{width:32px;height:32px}
+.breakdown a b{margin-left:auto}
+.breakdown i.flight{color:#7658cd}
+.breakdown i.train{color:#994a00;background:#fff0da}
+.map{background:url('/india.svg') center/contain no-repeat;position:relative;width:min(92%,340px);aspect-ratio:320/330;margin:auto}
+.map button.pin{position:absolute;transform:translate(-50%,-50%);padding:0 4px;min-width:22px;height:22px;font-size:11px;color:white;background:#422e82;border-radius:22px;box-shadow:0 0 0 2px white}
+.map button.pin[aria-pressed=true],.map button.pin:hover{background:#ab4100;z-index:2;transform:translate(-50%,-50%) scale(1.25)}
+.map-select{display:grid;gap:5px;margin:10px 22px}
+.line,.month{padding:12px 22px;justify-content:space-between;width:100%;border-top:1px solid #9586c32e;overflow-wrap:anywhere}
+.month a{padding:4px 12px;font-size:20px}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;padding:12px}
+.calendar div{min-height:46px;display:grid;place-items:center}
+.calendar a{display:grid;gap:0;width:100%;background:#f4edff;border-radius:9px;padding:4px 0}
+.calendar a:hover{outline:2px solid #ffac57}
+.calendar small{color:#6849b0}
+[data-theme=dark]{color-scheme:dark}
+[data-theme=dark] body{background:#0e1028;color:#fffaf5}
+[data-theme=dark] :is(section,header,dialog,.metrics a,.modes a,.ring b){background:#202347;color:#fffaf5;border-color:#414369}
+[data-theme=dark] :is(th,.calendar a,.figures,.periods,input,select,tr:hover,.admin-confirm){background:#30335b;color:#fffaf5;border-color:#545886}
+[data-theme=dark] :is(td,th,footer,.empty){border-color:#414369}
+[data-theme=dark] :is(p,small,header span,.metrics span,.modes span,.empty){color:#c5c6e4}
+[data-theme=dark] :is(header b,.metrics strong,.modes b){color:white}
+[data-theme=dark] :is(.panels a,.downloads a,.heading a,td a,footer a,.search a,.periods a,.legend b){color:#ffdc87}
+[data-theme=dark] header small{background:#443555}
+[data-theme=dark] #alerts{background:#473237;color:#ffd166}
+@media(max-width:1050px){.panels{grid-template-columns:1fr}}
+@media(max-width:650px){
+    header div{flex-wrap:wrap;overflow-wrap:anywhere}
+    .periods a{font-size:12px;padding:6px 9px}
+    .figures strong{font-size:17px}
+    .line{gap:6px;padding:12px 14px}
+    .calendar{font-size:12px;gap:2px}
+}
+
+.period-details summary{cursor:pointer;padding:10px 22px;font-weight:bold}
+.map-select{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.map-select label{grid-column:1/-1}
+@media(max-width:550px){.map-select{grid-template-columns:100%}}

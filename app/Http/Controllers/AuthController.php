@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
+    public function profile(Request $request)
+    {
+        return $request->user()->only(['id', 'name', 'email']);
+    }
+
     public function register(Request $request)
     {
         $request->merge(['email' => $request->string('email')->lower()->toString()]);
