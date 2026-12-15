@@ -12,6 +12,12 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->middleware(['throttle:60,1', 'cache.headers:private;no_store'])->group(function () {
 
+Route::get('health', function () {
+    return response()->json([
+        'status' => 'healthy',
+        'app' => 'Travel Booking API',
+    ]);
+});
     Route::post('register', [AuthController::class, 'register'])->middleware('throttle:10,1,signup');
     Route::post('login', [AuthController::class, 'login'])->middleware('throttle:10,1,signin');
 
