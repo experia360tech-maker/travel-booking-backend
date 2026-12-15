@@ -61,18 +61,14 @@
                 <small>Editing: {{ $destination->name }}</small>
             </div>
 
-         <form
-    action="{{ route('admin.explore.store') }}"
+      <form
+    action="{{ route('admin.explore.update', $destination) }}"
     method="POST"
     enctype="multipart/form-data"
     class="destination-form"
 >
-
     @csrf
     @method('PUT')
-
-                @csrf
-                @method('PUT')
 
                 <div class="form-grid">
 
@@ -125,19 +121,23 @@
                   <div class="form-field full-width">
     <label>Destination Cover Image</label>
 
-    @if(!empty($destination?->cover_image))
-       <img
-    id="cover-preview"
-    alt="Image preview"
-    style="display:none;width:220px;height:130px;object-fit:cover;border-radius:12px;"
->
+    @if($destination->cover_image)
+        <img
+            id="cover-preview"
+            src="{{ asset('storage/' . $destination->cover_image) }}"
+            alt="{{ $destination->name }}"
+            style="width:220px;height:130px;object-fit:cover;border-radius:12px;margin-bottom:12px;"
+        >
+    @else
+        <img
+            id="cover-preview"
+            alt="Image preview"
+            style="display:none;width:220px;height:130px;object-fit:cover;border-radius:12px;"
+        >
     @endif
 
-    <input
-        type="file"
-        name="cover_image"
-        accept="image/jpeg,image/png,image/webp"
-    >
+    <input type="file" name="cover_image"
+        accept="image/jpeg,image/png,image/webp">
 
     <small>Allowed: JPG, PNG, WEBP. Maximum size: 5 MB.</small>
 </div>

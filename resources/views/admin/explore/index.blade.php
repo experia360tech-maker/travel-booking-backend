@@ -52,6 +52,7 @@
                 <table>
                     <thead>
                         <tr>
+                              <th>Image</th>
                             <th>Name</th>
                             <th>Location</th>
                             <th>Status</th>
@@ -63,6 +64,17 @@
                     <tbody>
                         @forelse($destinations as $destination)
                             <tr>
+                                <td>
+    @if($destination->cover_image)
+        <img
+            src="{{ asset('storage/' . $destination->cover_image) }}"
+            alt="{{ $destination->name }}"
+            style="width:75px;height:55px;object-fit:cover;border-radius:8px;"
+        >
+    @else
+        <span>No image</span>
+    @endif
+</td>
                                 <td>
                                     <b>{{ $destination->name }}</b>
                                     <small>{{ $destination->slug }}</small>
@@ -98,7 +110,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5">No destinations added yet.</td>
+                                <td colspan="6">No destinations added yet.</td>
                             </tr>
                         @endforelse
                     </tbody>
