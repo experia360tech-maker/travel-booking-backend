@@ -1,0 +1,269 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: #202936;
+    background: #f5f6f8;
+}
+
+.navbar {
+    height: 75px;
+    background: white;
+    padding: 0 6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: 800;
+    color: #173b63;
+    text-decoration: none;
+}
+
+.navbar nav {
+    display: flex;
+    gap: 30px;
+}
+
+.navbar nav a {
+    text-decoration: none;
+    color: #202936;
+    font-weight: 600;
+}
+
+.container {
+    width: 90%;
+    max-width: 1250px;
+    margin: 35px auto;
+}
+
+.hero {
+    min-height: 300px;
+    border-radius: 20px;
+    padding: 60px;
+    display: flex;
+    align-items: center;
+    color: white;
+    background: linear-gradient(120deg, #173b63, #3979a9);
+}
+
+.hero span,
+.section-heading span {
+    font-size: 12px;
+    letter-spacing: 2px;
+    font-weight: bold;
+}
+
+.hero h1 {
+    font-size: 43px;
+    margin: 15px 0;
+}
+
+.hero p {
+    font-size: 17px;
+}
+
+.section-heading {
+    margin: 45px 0 22px;
+}
+
+.section-heading h2 {
+    font-size: 28px;
+    margin: 8px 0;
+}
+
+.destination-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.destination-card {
+    background: white;
+    border-radius: 15px;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    box-shadow: 0 5px 20px #00000008;
+}
+
+.destination-image {
+    height: 220px;
+    position: relative;
+    background: #e5eaf0;
+}
+
+.destination-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.featured {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: #f36b32;
+    color: white;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.image-placeholder {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: #78818d;
+}
+
+.destination-info {
+    padding: 20px;
+}
+
+.destination-info span {
+    color: #78818d;
+    font-size: 13px;
+}
+
+.destination-info h3 {
+    font-size: 21px;
+    margin: 8px 0;
+}
+
+.destination-info p {
+    color: #78818d;
+    line-height: 1.6;
+}
+
+.destination-info strong {
+    display: inline-block;
+    margin-top: 10px;
+    color: #f36b32;
+}
+
+.pagination {
+    margin: 35px 0;
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #173b63;
+    text-decoration: none;
+}
+
+.detail-hero {
+    height: 430px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #173b63;
+}
+
+.detail-hero img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.detail-overlay {
+    position: absolute;
+    inset: 0;
+    padding: 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    color: white;
+    background: linear-gradient(transparent, #000000b8);
+}
+
+.detail-overlay h1 {
+    font-size: 45px;
+    margin: 10px 0;
+}
+
+.detail-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 35px;
+    margin-top: 35px;
+}
+
+.main-content,
+.travel-info {
+    background: white;
+    border-radius: 15px;
+    padding: 30px;
+}
+
+.main-content p {
+    line-height: 1.9;
+    color: #566273;
+}
+
+.travel-info h3 {
+    margin-top: 0;
+}
+
+.travel-info div {
+    padding: 15px 0;
+    border-bottom: 1px solid #e6e9ee;
+}
+
+.travel-info span,
+.travel-info strong {
+    display: block;
+}
+
+.travel-info span {
+    color: #78818d;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #78818d;
+    background: white;
+}
+
+@media(max-width: 850px) {
+    .destination-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .detail-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .destination-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        padding: 30px;
+    }
+
+    .hero h1,
+    .detail-overlay h1 {
+        font-size: 30px;
+    }
+
+    .detail-hero {
+        height: 330px;
+    }
+
+    .detail-overlay {
+        padding: 25px;
+    }
+}

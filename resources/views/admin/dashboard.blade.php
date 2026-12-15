@@ -5,7 +5,7 @@ $modes=['flight'=>'Flights','train'=>'Trains','bus'=>'Buses'];
 $money=fn($v)=>'₹'.number_format($v/100,$v%100?2:0);
 $ist=fn($v)=>\Carbon\Carbon::parse($v,'UTC')->timezone('Asia/Kolkata')->format('d M Y · H:i');
 @endphp
-<aside>
+<!-- <aside>
 <strong class="brand"><svg><use href="#flight"/></svg>Wayline</strong>
 
 <nav>
@@ -45,10 +45,19 @@ $ist=fn($v)=>\Carbon\Carbon::parse($v,'UTC')->timezone('Asia/Kolkata')->format('
             </a>
         @endforeach
     </div>
+    <div class="explore-parent">
+    <a href="{{ route('admin.explore.index') }}"
+       @if(request()->routeIs('admin.explore.*')) aria-current="page" @endif>
+        <svg><use href="#hotel"/></svg>
+        Explore Management
+    </a>
+</div>
 </nav>
 
 <form method="post" action="/admin/logout">@csrf<button><svg><use href="#exit"/></svg>Sign out</button></form>
-</aside>
+</aside> -->
+
+@include('admin.partials.sidebar')
 <main class="app">
 <header><span>Workspace &nbsp; / &nbsp; <b>{{ ucfirst($page) }}</b></span><div><small>@if($page==='hotels') Hotelbeds @else {{ in_array($page,["flights" ,"trains","overview"])?"Provider search · Demo bookings":"Demo inventory" }} @endif</small><button id="theme" type="button" aria-label="Toggle dark mode">Dark mode</button><strong class="avatar">{{ Str::upper(Str::substr(auth()->user()->name,0,1)) }}</strong>{{ auth()->user()->name }}</div></header>
 <div class="wrap">
