@@ -59,11 +59,13 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-       'options' => extension_loaded('pdo_mysql') ? array_filter([
+            'options' => extension_loaded('pdo_mysql') ? [
     (defined('Pdo\Mysql::ATTR_SSL_CA')
         ? \Pdo\Mysql::ATTR_SSL_CA
-        : \PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA', base_path('certs/tidb.pem')),
-]) : [],
+        : \PDO::MYSQL_ATTR_SSL_CA
+    ) => base_path('certs/tidb.pem'),
+] : [],
+  
         ],
 
         'mariadb' => [
@@ -81,11 +83,13 @@ return [
             'prefix_indexes' => true,
             'strict' => true,
             'engine' => null,
-          'options' => extension_loaded('pdo_mysql') ? array_filter([
+            'options' => extension_loaded('pdo_mysql') ? [
     (defined('Pdo\Mysql::ATTR_SSL_CA')
         ? \Pdo\Mysql::ATTR_SSL_CA
-        : \PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA', base_path('certs/tidb.pem')),
-]) : [],
+        : \PDO::MYSQL_ATTR_SSL_CA
+    ) => base_path('certs/tidb.pem'),
+] : [],
+   
         ],
 
         'pgsql' => [
