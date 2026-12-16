@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\ExploreController;
 use App\Http\Middleware\CountSearch;
 use App\Http\Middleware\RequireAccount;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\FlightBookingController;
+
 
 Route::prefix('v1')->middleware(['throttle:60,1', 'cache.headers:private;no_store'])->group(function () {
 
@@ -49,5 +51,75 @@ Route::get('health', function () {
 
         Route::post('trains/search', [TrainController::class, 'search'])
             ->middleware(['throttle:5,1,train-search', CountSearch::class]);
+
+        Route::get('flight-booking/flights/{flightId}', [FlightBookingController::class, 'showDemo']);
+
+        Route::post('flight-booking/bookings', [FlightBookingController::class, 'createDemoBooking']);
+
+        Route::post(
+    'flight-booking/bookings/{bookingId}/passengers',
+    [FlightBookingController::class, 'storePassengers']
+)->whereNumber('bookingId');
+
+      Route::get(
+    'flight-booking/flights/{flightId}/seats',
+    [FlightBookingController::class, 'availableSeats']
+);
+
+Route::post(
+    'flight-booking/bookings/{bookingId}/seats',
+    [FlightBookingController::class, 'storeSeat']
+)->whereNumber('bookingId');
+
+Route::get(
+    'flight-booking/flights/{flightId}/addons',
+    [FlightBookingController::class, 'availableAddons']
+);
+
+Route::post(
+    'flight-booking/bookings/{bookingId}/addons',
+    [FlightBookingController::class, 'storeAddons']
+)->whereNumber('bookingId');
+
+
+Route::get(
+    'flight-booking/bookings/{bookingId}/review',
+    [FlightBookingController::class, 'reviewBooking']
+)->whereNumber('bookingId');
+
+Route::post(
+    'flight-booking/bookings/{bookingId}/payment',
+    [FlightBookingController::class, 'processDemoPayment']
+)->whereNumber('bookingId');
+
+
+
+Route::get(
+    'flight-booking/bookings/{bookingId}/confirmation',
+    [FlightBookingController::class, 'confirmation']
+)->whereNumber('bookingId');
+
+Route::get(
+    'flight-booking/my-trips',
+    [FlightBookingController::class, 'myTrips']
+);
+
+Route::get(
+    'flight-booking/my-trips/{bookingId}',
+    [FlightBookingController::class, 'myTripDetails']
+)->whereNumber('bookingId');
+
+Route::get('flight-booking/pnr/{pnr}', [FlightBookingController::class, 'pnrStatus']);
+
+Route::post(
+    'flight-booking/bookings/{bookingId}/cancellation',
+    [FlightBookingController::class, 'requestCancellation']
+)->whereNumber('bookingId');
+
+Route::get(
+    'flight-booking/bookings/{bookingId}/refund-status',
+    [FlightBookingController::class, 'refundStatus']
+)->whereNumber('bookingId');
+
     });
 });
